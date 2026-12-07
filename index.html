@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durham Garden Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a practical planting reference for a first-year backyard grower
+   IDEA a seed-company planting chart: one row per crop, a year of months, colored windows
+   PICTURE the 12-month timeline itself, with frost lines and a today marker; tap a row for its growing card
+   COLOUR leaf green field, white ground, soil brown support, tomato red accent for frost/today, squash gold for harvest
+   TYPE Fraunces display + Work Sans text
+   LAYOUT green title band, filters, the chart full width; then this-month planner and Durham basics in columns; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#18231b,#e8efe9);--soft:light-dark(#5b6a5f,#a9b8ad);--line:light-dark(#e3e8e3,#26352b);--panel:light-dark(#f4f7f3,#16241b);--leaf:light-dark(#1f6b3a,#4fb873);--leafbg:light-dark(#1d5c34,#123a22);--seed:light-dark(#b9dcc3,#2c5a3b);--harv:light-dark(#e9a21b,#e9a930);--soil:light-dark(#7a5234,#c49a74);--red:light-dark(#d23a22,#ff6a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--leaf)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--harv);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--leafbg);color:#f3f8f2}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.top h1{font-size:clamp(34px,5vw,50px);color:#fff}
+.top p{margin:10px 0 0;max-width:62ch;color:#d5e8d8}
+.frost{display:flex;gap:14px;flex-wrap:wrap}
+.frost div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 14px}
+.frost b{display:block;font:700 26px/1.1 Fraunces,Georgia,serif;color:#fff;white-space:nowrap}
+.frost span{font-size:13px;color:#cfe3d3}
+.learn{margin-top:16px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--harv);color:#1d1606;font-weight:600}
+.tdemo{border-bottom:2px dotted #f0c45a}
+@media(max-width:700px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Durham garden calendar</h1>
+      <p>When to start, plant and pick 36 vegetables, herbs and fruits in the NC Piedmont. Tap any crop for how to grow it, and any <span class="tdemo">underlined term</span> for a how-to.</p>
+      <button class="learn" data-menu>Learn the basics</button>
+    </div>
+    <div class="frost">
+      <div><b>Apr 5</b><span>Average last spring freeze</span></div>
+      <div><b>Nov 4</b><span>Average first fall freeze</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.ctl{padding-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:500;font-size:15px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.ki{background:repeating-linear-gradient(135deg,var(--seed) 0 4px,transparent 4px 7px);border:1px solid var(--seed)}
+.kp{background:var(--leaf)}.kh{background:var(--harv)}
+.kf{width:2px!important;height:14px!important;border-radius:0!important;background:var(--red)}
+.term{display:inline;background:none;border:0;padding:0;font:inherit;color:inherit;border-bottom:2px dotted var(--leaf);cursor:pointer;line-height:inherit;text-align:inherit}
+.term:hover{color:var(--leaf)}
+.starter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:14px;font-size:15px}
+.starter span{color:var(--soft)}
+.starter .term{font-weight:600;min-height:32px}
+</style>
+<section class="band ctl">
+  <div class="wrap">
+    <div class="chips" id="chips" role="group" aria-label="Filter crops"></div>
+    <div class="starter"><span>New to this? Start with</span>
+      <button class="term" data-t="soil">Soil test</button>
+      <button class="term" data-t="indoors">Starting seeds indoors</button>
+      <button class="term" data-t="harden">Hardening off</button>
+      <button class="term" data-t="transplant">Transplanting</button>
+      <button class="term" data-t="direct">Direct seeding</button>
+      <button class="term" data-t="raised">Raised beds</button>
+    </div>
+    <div class="legend">
+      <span><i class="ki"></i><button class="term" data-t="indoors">Start seeds indoors</button></span>
+      <span><i class="kp"></i>Plant or sow outside</span>
+      <span><i class="kh"></i>Harvest</span>
+      <span><i class="kf"></i>Average freeze dates</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.chart{padding-top:8px}
+.grid{border-top:1px solid var(--line)}
+.row,.head{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);align-items:center}
+.head{position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:13px;color:var(--soft)}
+.months span{padding:8px 0 6px 4px;border-left:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line);min-height:48px;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;padding:0}
+.row:hover{background:var(--panel)}
+.row[aria-expanded=true]{background:var(--panel)}
+.nm{padding:8px 10px 8px 2px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.star{color:var(--harv);font-size:14px}
+.track{position:relative;height:48px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px) calc(100%/12))}
+.bar{position:absolute;height:9px;border-radius:5px}
+.b-in{top:8px;background:repeating-linear-gradient(135deg,var(--seed) 0 4px,transparent 4px 7px);border:1px solid var(--seed)}
+.b-pl{top:19px;background:var(--leaf)}
+.b-hv{top:30px;background:var(--harv)}
+.fl{position:absolute;top:0;bottom:0;width:2px;background:var(--red);opacity:.55}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.today b{position:absolute;top:-1px;left:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.empty{padding:28px 4px;color:var(--soft)}
+@media(max-width:560px){.row,.head{grid-template-columns:minmax(96px,112px) minmax(0,1fr)}.nm{font-size:14px}.nm small{display:none}.months span{padding-left:2px}}
+</style>
+<section class="band chart">
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<style>
+.card{padding:18px 4px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.card .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 32px;padding:0 12px}
+.card h3{font-size:28px;margin-bottom:6px}
+.card .sum{margin:0 0 12px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:0}
+.facts div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.facts dt{font-size:13px;color:var(--soft)}
+.facts dd{margin:0;font-weight:600}
+.when{margin:12px 0 0;padding:0;list-style:none;font-size:15px}
+.when li{margin:4px 0}
+.when b{display:inline-block;min-width:8.5em;font-weight:600}
+.tips h4{margin:0 0 6px;font-size:15px}
+.tips ul{margin:0 0 14px;padding-left:1.1em}
+.tips li{margin:4px 0}
+.mine{margin-top:4px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--leaf);background:none;color:var(--leaf);font-weight:600}
+.mine[aria-pressed=true]{background:var(--leaf);color:var(--bg)}
+@media(max-width:760px){.card .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.plan{background:var(--panel);border-top:1px solid var(--line)}
+.plan h2{font-size:clamp(30px,4vw,40px)}
+.mrow{display:flex;gap:6px;overflow-x:auto;padding:16px 0 4px}
+.mrow button{flex:none;min-width:52px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.mrow button[aria-pressed=true]{background:var(--soil);border-color:var(--soil);color:var(--bg)}
+.chore{margin:14px 0 18px;font-size:17px;max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.col h3{font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.col h3 i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.col ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.col li button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.col p{margin:0;color:var(--soft);font-size:15px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band plan" id="plan">
+  <div class="wrap">
+    <h2 id="mt">What to do this month</h2>
+    <div class="mrow" id="mrow" role="group" aria-label="Choose month"></div>
+    <p class="chore" id="chore"></p>
+    <div class="cols">
+      <div class="col"><h3><i class="ki"></i><button class="term" data-t="indoors">Start indoors</button></h3><ul id="c-in"></ul></div>
+      <div class="col"><h3><i class="kp"></i>Plant outside</h3><ul id="c-pl"></ul></div>
+      <div class="col"><h3><i class="kh"></i>Harvest</h3><ul id="c-hv"></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.basics h2{font-size:clamp(30px,4vw,40px);margin-bottom:18px}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.bgrid h3{font-size:20px;margin-bottom:6px;color:var(--leaf)}
+.bgrid p{margin:0}
+.src{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.src ul{margin:6px 0 0;padding-left:1.1em}
+@media(max-width:900px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band basics">
+  <div class="wrap">
+    <h2>What every Durham bed needs</h2>
+    <div class="bgrid">
+      <div><h3>Frost timing</h3><p>The Durham station averages a last spring freeze around April 5 and a first fall freeze around November 4 (Chapel Hill: April 6 and October 30). Frost-hardy greens, peas and potatoes go in during February and March. Hold tomatoes, peppers and other tender crops until about April 20, when nights stay above 50°F and the soil has warmed.</p></div>
+      <div><h3>Red clay soil</h3><p>Piedmont clay drains slowly and packs hard. Raised beds 8 to 12 inches deep, filled with topsoil blended with compost, are the easiest fix for a first garden. Get a soil test from NCDA&amp;CS (kits at the Durham County Extension office) before you add lime or fertilizer. Most vegetables want pH 6.0 to 6.5; blueberries want about 5.0.</p></div>
+      <div><h3>Sun</h3><p>Fruiting crops (tomatoes, peppers, squash, melons) need 8 or more hours of direct sun. Leafy greens and root crops get by on 6, and lettuce welcomes afternoon shade by May.</p></div>
+      <div><h3>Water and mulch</h3><p>Aim for about an inch a week, more in July and August. Water the soil in the morning, not the leaves. A 2 to 3 inch layer of straw or shredded leaves holds moisture, keeps clay from crusting and cuts weeding.</p></div>
+      <div><h3>The summer slump</h3><p>Central NC gives you three seasons: spring, summer and fall. Warm-season plants stop setting fruit for a while when highs reach the mid-90s, then pick back up in September. Fall is the most reliable season here for broccoli, lettuce, spinach and carrots.</p></div>
+      <div><h3>Keep it going</h3><p>Sow beans, radishes, lettuce and cucumbers in small batches every two to three weeks inside their window for a steady harvest. Plantings in the middle of a window do better than those at its edges.</p></div>
+    </div>
+    <div class="src">
+      Dates and spacing follow NC State Extension guides for the Piedmont, adjusted toward the reliable middle of each window. Treat them as a starting point and adjust to the year's weather. Local help: Durham County Extension Master Gardener Volunteers.
+      <ul>
+        <li><a href="https://content.ces.ncsu.edu/central-north-carolina-planting-calendar-for-annual-vegetables-fruits-and-herbs">Central NC Planting Calendar for Annual Vegetables, Fruits, and Herbs</a></li>
+        <li><a href="https://gardening.ces.ncsu.edu/weather-2-2/average-first-and-last-frost-dates/">Average first and last frost dates by county</a></li>
+        <li><a href="https://content.ces.ncsu.edu/growing-blueberries-in-the-home-garden">Growing blueberries in the home garden</a></li>
+        <li><a href="https://content.ces.ncsu.edu/14-small-fruits">Extension Gardener Handbook: small fruits</a></li>
+        <li><a href="https://durham.ces.ncsu.edu/">Durham County Cooperative Extension</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,20,14,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);border-radius:16px;width:min(640px,100%);max-height:min(86vh,760px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);border-top:8px solid var(--leaf)}
+.dh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:20px 22px 6px;position:sticky;top:0;background:var(--bg)}
+.dh h2{font-size:clamp(26px,4vw,32px)}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1}
+.db{padding:4px 22px 22px}
+.db .what{font-size:17px;margin:4px 0 14px}
+.db h4{margin:16px 0 6px;font-size:15px;color:var(--leaf)}
+.db ol{margin:0;padding-left:1.3em}
+.db ol li{margin:6px 0}
+.db .wn{background:var(--panel);border-radius:10px;padding:10px 14px;margin-top:14px}
+.back{min-height:44px;border:0;background:none;color:var(--leaf);font-weight:600;padding:0}
+.rel{display:flex;flex-wrap:wrap;gap:6px 16px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.mg h4{grid-column:1/-1}
+.mg button{min-height:40px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 0;font-weight:500}
+.mg button:hover{color:var(--leaf)}
+@media(max-width:600px){.ov{align-items:flex-end;padding:0}.dlg{border-radius:16px 16px 0 0;max-height:88vh}.mg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dh"><h2 id="dt">Basics</h2><button class="x" id="dx" aria-label="Close">×</button></div><div class="db" id="db"></div></div></div>
+
+<script>
+{
+const G={cool:'Cool-season',warm:'Warm-season',herb:'Herbs',fruit:'Fruit'};
+// in = start indoors, pl = plant outside, hv = harvest; dates are MM-DD, a range may wrap past Dec 31. e = easy first-year pick
+const C=[
+{n:'Lettuce',g:'cool',e:1,in:[['01-05','02-25'],['07-15','08-15']],pl:[['02-15','04-15'],['08-20','09-30']],hv:[['04-01','06-10'],['10-01','12-15']],how:'Seed or transplant',depth:'1/4 in',space:'6 in (leaf), 10 in (head)',days:'40–50 leaf, 70–85 head',sun:'6+ hrs; afternoon shade by May',grow:['Sow a short row every 2 weeks instead of all at once.','Pick outer leaves and the plant keeps producing.','Cover with row cloth on nights below about 28°F.'],watch:'Turns bitter and bolts (sends up a flower stalk) once days pass the mid-80s. Fall lettuce is easier here than spring.',pick:'Harvest leaves any time they are big enough to eat; heads when firm.'},
+{n:'Spinach',g:'cool',in:[],pl:[['02-15','03-31'],['08-25','09-30']],hv:[['04-10','05-31'],['10-15','03-15']],how:'Direct seed',depth:'1/2 in',space:'4–6 in',days:'40–60',sun:'6+ hrs',grow:['Seeds sprout poorly in soil above about 75°F, so wait for September cool-down in fall.','Fall-sown spinach overwinters and gives a second flush in early spring.'],watch:'Bolts quickly as days lengthen in May. Choose slow-bolt varieties for spring.',pick:'Cut outer leaves at 3–4 in, or the whole plant before it bolts.'},
+{n:'Kale',g:'cool',e:1,in:[['01-05','02-15'],['06-15','07-20']],pl:[['02-15','04-15'],['08-01','09-15']],hv:[['04-10','06-15'],['10-01','03-31']],how:'Transplant',depth:'1/2 in (seed)',space:'12–18 in',days:'40–50 from transplant',sun:'6+ hrs',grow:['Buy transplants for your first season.','Fall plantings keep producing all winter in Durham and taste sweeter after frost.'],watch:'Cabbage worms (small green caterpillars) and harlequin bugs. Floating row cover keeps both off.',pick:'Snap off the lower leaves; leave the top growing.'},
+{n:'Collards',g:'cool',in:[['01-05','02-15'],['06-01','07-15']],pl:[['02-15','04-15'],['07-20','09-15']],hv:[['04-20','06-30'],['10-01','03-31']],how:'Transplant',depth:'1/2 in (seed)',space:'18 in',days:'60–100',sun:'6+ hrs',grow:['The classic NC winter green: very cold-hardy and forgiving.','Side-dress with a little nitrogen fertilizer once plants are a foot tall.'],watch:'Same caterpillars and harlequin bugs as kale. Row cover in late summer and early fall.',pick:'Harvest lower leaves through winter; flavor improves after frost.'},
+{n:'Broccoli',g:'cool',in:[['01-01','02-10'],['06-15','07-31']],pl:[['02-20','03-31'],['08-01','09-15']],hv:[['04-25','06-05'],['10-15','12-15']],how:'Transplant',depth:'1/2 in (seed)',space:'18 in',days:'70–80 from transplant',sun:'6–8 hrs',grow:['The fall crop is more reliable here; spring heat can make heads loose and bitter.','Keep it evenly watered while heads form.'],watch:'Cabbage worms and harlequin bugs. Row cover from day one.',pick:'Cut the main head while buds are tight, then keep cutting side shoots for weeks.'},
+{n:'Cabbage',g:'cool',in:[['01-01','02-10'],['06-01','07-15']],pl:[['02-15','04-01'],['08-01','09-15']],hv:[['05-01','06-15'],['10-20','12-31']],how:'Transplant',depth:'1/2 in (seed)',space:'12–18 in',days:'70–80 from transplant',sun:'6–8 hrs',grow:['Small "early" varieties fit raised beds and finish before summer.','Steady water prevents split heads.'],watch:'Cabbage worms and loopers. Row cover or Bt spray.',pick:'Cut when the head feels solid when squeezed.'},
+{n:'Peas (snap/snow)',g:'cool',e:1,in:[],pl:[['02-01','03-20'],['08-15','09-10']],hv:[['04-20','06-10'],['10-20','11-30']],how:'Direct seed',depth:'1 in',space:'2–3 in',days:'55–70',sun:'6–8 hrs',grow:['Mid-February (around Valentine\'s Day) is the traditional Durham sowing time.','Vining sugar snaps need a 5–6 ft trellis or fence.','Soak seed overnight before planting.'],watch:'Plants quit once June heat arrives. Fall peas are less reliable; treat them as a bonus.',pick:'Pick snap peas when pods are plump, every day or two.'},
+{n:'Radishes',g:'cool',e:1,in:[],pl:[['02-01','04-30'],['08-20','10-01']],hv:[['03-01','06-01'],['09-20','11-15']],how:'Direct seed',depth:'1/2 in',space:'1–2 in',days:'25–30',sun:'6 hrs',grow:['The fastest win in the garden: about a month from seed to plate.','Thin seedlings to an inch apart or roots will not swell.','Sow a pinch every 10–14 days.'],watch:'Turn hot and pithy in warm weather or if left too long.',pick:'Pull as soon as roots reach about an inch across.'},
+{n:'Carrots',g:'cool',in:[],pl:[['02-15','03-31'],['07-20','08-31']],hv:[['05-15','07-01'],['10-15','01-31']],how:'Direct seed',depth:'1/4 in',space:'2 in',days:'75–95',sun:'6–8 hrs',grow:['Keep the seedbed constantly moist for two weeks; a board or burlap over the row helps.','In clay, use a raised bed or short varieties such as Danvers or Chantenay.','Thin to 2 in apart.'],watch:'Slow, patchy germination is normal. Hard soil gives forked roots.',pick:'Fall carrots can stay in the ground into winter and get sweeter.'},
+{n:'Beets',g:'cool',in:[],pl:[['03-01','04-15'],['08-01','09-15']],hv:[['05-01','06-30'],['10-01','12-15']],how:'Direct seed',depth:'1/2 in',space:'3–4 in',days:'55–60',sun:'6 hrs',grow:['Each "seed" is a cluster that sends up several seedlings; thin to one.','Thinnings and leaves are good eating.'],watch:'Crowded beets stay small. Soil pH below 6 stunts them.',pick:'Pull at golf-ball to tennis-ball size.'},
+{n:'Swiss chard',g:'cool',e:1,in:[],pl:[['03-01','04-30'],['08-01','09-15']],hv:[['05-01','11-30']],how:'Seed or transplant',depth:'1/2 in',space:'8–12 in',days:'60–70',sun:'6 hrs',grow:['Unlike most greens it keeps producing through summer heat.','One planting can last spring through fall.'],watch:'Leaf miners make tan tunnels in leaves; pick off affected leaves.',pick:'Cut outer stalks at the base; the center keeps growing.'},
+{n:'Onions',g:'cool',in:[],pl:[['02-01','03-15']],hv:[['05-20','07-01']],how:'Sets or transplants',depth:'1–2 in',space:'4 in',days:'60–100',sun:'8 hrs',grow:['Use short-day or intermediate-day varieties; long-day types will not bulb this far south.','Keep weeds out; onions do not compete well.'],watch:'Bolting if transplants are pencil-thick or larger when planted.',pick:'Harvest when most tops fall over. Dry in shade for 2 weeks before storing.'},
+{n:'Potatoes',g:'cool',in:[],pl:[['02-15','03-31']],hv:[['06-01','07-15']],how:'Seed potato pieces',depth:'4–5 in',space:'10–12 in',days:'95–120',sun:'8 hrs',grow:['Buy certified seed potatoes, not grocery potatoes.','Cut into 2 oz pieces with 2 eyes each; let them dry a day before planting.','Pull soil or straw up around stems as they grow ("hilling").'],watch:'Colorado potato beetles; hand-pick the striped adults and orange egg clusters.',pick:'Dig after the vines yellow and die back, before midsummer heat rots tubers.'},
+{n:'Garlic',g:'cool',in:[],pl:[['10-01','11-15']],hv:[['05-25','06-20']],how:'Plant cloves',depth:'1–2 in',space:'4–6 in',days:'About 8 months',sun:'8 hrs',grow:['Plant in fall for harvest the next June.','Softneck and Creole types handle Piedmont winters and heat well.','Snip the curly flower stalks (scapes) in spring; they are edible.'],watch:'Very little bothers garlic. Weeds and wet clay are the main threats.',pick:'Dig when the lower third of the leaves has browned; cure 3 weeks somewhere airy.'},
+{n:'Tomatoes',g:'warm',e:1,in:[['02-20','04-10']],pl:[['04-20','06-15'],['07-01','07-20']],hv:[['07-01','10-31']],how:'Transplant',depth:'Bury stem to top leaves',space:'24–36 in',days:'75–85 from transplant',sun:'8+ hrs',grow:['Buy transplants your first year. Cherry types are the most forgiving.','Plant deep: roots form along the buried stem.','Cage or stake at planting; mulch right away.','A second planting in early July gives a fall crop.'],watch:'Early blight (spotty lower leaves): remove them and keep water off foliage. Uneven watering causes blossom-end rot. Fruit set stalls in the mid-90s heat.',pick:'Pick at first full color; finish ripening on the counter if birds or squirrels find them.'},
+{n:'Peppers',g:'warm',e:1,in:[['02-15','04-01']],pl:[['04-25','06-15']],hv:[['07-01','10-31']],how:'Transplant',depth:'Same as pot',space:'18 in',days:'75–80 from transplant',sun:'8+ hrs',grow:['They like heat; do not rush them into cold soil.','Plants often produce their heaviest crop in September and October.','Hot peppers are especially easy.'],watch:'Few pests. Stake tall plants so fruit loads do not snap branches.',pick:'Pick green any time, or leave on the plant to ripen red for sweeter flavor.'},
+{n:'Eggplant',g:'warm',in:[['02-15','04-01']],pl:[['05-01','06-15']],hv:[['07-10','10-15']],how:'Transplant',depth:'Same as pot',space:'24 in',days:'80–85 from transplant',sun:'8+ hrs',grow:['Wait until May; cold nights stall eggplant for weeks.','Long Asian varieties are productive in our heat.'],watch:'Flea beetles chew tiny holes in young leaves. Row cover for the first month.',pick:'Harvest while skin is glossy; dull skin means overripe and seedy.'},
+{n:'Cucumbers',g:'warm',e:1,in:[],pl:[['04-25','06-30'],['07-15','08-10']],hv:[['06-10','08-31'],['09-10','10-15']],how:'Direct seed',depth:'1 in',space:'12 in on a trellis',days:'50–65',sun:'8 hrs',grow:['Grow up a trellis to save space and keep fruit clean.','Sow a second batch in late June or July; older vines decline by August.'],watch:'Cucumber beetles and downy mildew in late summer. Resistant varieties and succession sowing help.',pick:'Pick daily once fruit starts; oversized cucumbers stop the vine.'},
+{n:'Summer squash',g:'warm',e:1,in:[],pl:[['04-25','06-15'],['07-15','08-10']],hv:[['06-01','08-15'],['09-15','10-20']],how:'Direct seed',depth:'1 in',space:'24–36 in',days:'50–60',sun:'8 hrs',grow:['Two or three zucchini plants feed a family.','A late-July sowing often dodges the worst pests.'],watch:'Squash vine borer is the main killer in NC: a wilting plant with sawdust at the base. Row cover until flowers open.',pick:'Pick at 6–8 in, every day or two.'},
+{n:'Snap beans',g:'warm',e:1,in:[],pl:[['04-15','07-15'],['08-01','08-25']],hv:[['06-05','10-31']],how:'Direct seed',depth:'1 in',space:'3–4 in',days:'50–55 bush, 65–70 pole',sun:'8 hrs',grow:['Bush beans need no support and are hard to fail.','Sow a new row every 3 weeks through July.'],watch:'Mexican bean beetles (yellow, spotted) and their spiny yellow larvae under leaves.',pick:'Pick pods before the seeds bulge; frequent picking keeps plants producing.'},
+{n:'Okra',g:'warm',e:1,in:[],pl:[['05-01','06-30']],hv:[['07-01','10-15']],how:'Direct seed',depth:'1 in',space:'12–18 in',days:'60–70',sun:'8+ hrs',grow:['Soak seed overnight; sow only once soil is warm.','Thrives in the heat that stops other crops.'],watch:'Pods turn woody within a day or two of the ideal size.',pick:'Cut pods at 2–4 in every day or two. Wear gloves; stems are prickly.'},
+{n:'Sweet corn',g:'warm',in:[],pl:[['04-10','06-01']],hv:[['07-01','08-20']],how:'Direct seed',depth:'1.5 in',space:'12 in, rows 30 in apart',days:'85–90',sun:'8+ hrs',grow:['Plant in a block of at least four short rows so wind can pollinate it.','Needs a lot of nitrogen and room; skip it in a small yard.'],watch:'Corn earworm in the tips of ears; a drop of mineral oil on the silk helps.',pick:'Ready about 3 weeks after silks show, when silks are brown and kernels squirt milky juice.'},
+{n:'Watermelon',g:'warm',in:[],pl:[['05-01','06-15']],hv:[['07-25','09-15']],how:'Direct seed',depth:'1 in',space:'4–5 ft',days:'90–100',sun:'8+ hrs',grow:['Vines sprawl 10 ft or more; try small icebox varieties in tight spaces.','Water deeply until fruit is grown, then ease off for sweeter melons.'],watch:'Cucumber beetles and powdery mildew.',pick:'Ripe when the curly tendril next to the fruit dries and the ground spot turns creamy yellow.'},
+{n:'Cantaloupe',g:'warm',in:[],pl:[['05-01','06-01']],hv:[['07-20','08-31']],how:'Direct seed',depth:'1 in',space:'24–36 in',days:'85–90',sun:'8+ hrs',grow:['Mulch under fruit to keep it off wet soil.'],watch:'Cucumber beetles; downy and powdery mildew late in summer.',pick:'Ripe when the melon slips off the stem with a gentle push.'},
+{n:'Sweet potatoes',g:'warm',e:1,in:[],pl:[['05-10','06-30']],hv:[['09-15','10-25']],how:'Rooted slips',depth:'Bury to top leaves',space:'12 in, rows 3 ft apart',days:'95–125',sun:'8 hrs',grow:['NC grows more sweet potatoes than any state. Covington was bred at NC State.','Very drought- and heat-tolerant once rooted.'],watch:'Voles and deer like them. Vines will cover a lot of ground.',pick:'Dig before the first frost. Cure 7–10 days somewhere warm and humid, then store around 55–60°F.'},
+{n:'Southern peas',g:'warm',in:[],pl:[['05-01','07-15']],hv:[['07-15','10-01']],how:'Direct seed',depth:'1 in',space:'4 in',days:'55–65',sun:'8 hrs',grow:['Field peas and black-eyed peas shrug off heat and dry spells.','No fertilizer needed; they fix their own nitrogen.'],watch:'Aphids on tips; a strong spray of water knocks them off.',pick:'Pick for fresh shelling when pods change color, or let them dry on the vine.'},
+{n:'Winter squash',g:'warm',in:[],pl:[['05-15','07-01']],hv:[['09-01','10-31']],how:'Direct seed',depth:'1 in',space:'3–4 ft',days:'85–120',sun:'8+ hrs',grow:['Butternut resists squash vine borer better than most squash.','For Halloween pumpkins, plant in late June.'],watch:'Vine borer, squash bugs and powdery mildew.',pick:'Harvest when the rind resists a thumbnail and the stem is corky. Leave 2 in of stem.'},
+{n:'Basil',g:'herb',e:1,in:[['03-01','04-15']],pl:[['04-25','07-31']],hv:[['06-01','10-15']],how:'Transplant or seed',depth:'1/4 in',space:'10–12 in',days:'30–80',sun:'6–8 hrs',grow:['Pinch off flower spikes to keep leaves coming.','Pair with tomatoes; both want the same timing.'],watch:'Basil downy mildew (yellowing leaves, gray fuzz underneath) shows up in humid late summer. Resistant varieties exist.',pick:'Pinch stem tips just above a pair of leaves.'},
+{n:'Cilantro',g:'herb',in:[],pl:[['02-15','03-31'],['09-01','10-15']],hv:[['04-01','05-31'],['10-15','03-15']],how:'Direct seed',depth:'1/2 in',space:'2–4 in',days:'50–55 leaf',sun:'6 hrs',grow:['A cool-season herb here, not a summer one.','Fall-sown cilantro survives most Durham winters.'],watch:'Bolts within weeks of warm weather; let a few go to seed for coriander.',pick:'Cut outer stems when plants are 6 in tall.'},
+{n:'Parsley',g:'herb',in:[['01-01','02-15']],pl:[['02-15','04-15'],['08-15','09-30']],hv:[['04-15','12-31']],how:'Transplant',depth:'1/4 in',space:'9–12 in',days:'75–85',sun:'6 hrs',grow:['Slow from seed; buy transplants.','Lasts through summer and much of winter.'],watch:'Black swallowtail caterpillars (green, black and yellow striped). Plant a little extra for them.',pick:'Cut outer stems at the base.'},
+{n:'Dill',g:'herb',in:[],pl:[['03-01','04-15'],['08-15','09-15']],hv:[['04-15','06-15'],['10-01','11-30']],how:'Direct seed',depth:'1/4 in',space:'4–6 in',days:'40–55 leaf',sun:'6–8 hrs',grow:['Does not transplant well; sow where it will grow.','Flowers draw beneficial insects.'],watch:'Same swallowtail caterpillars as parsley.',pick:'Snip leaves any time; harvest seed heads when they turn brown.'},
+{n:'Strawberries',g:'fruit',in:[],pl:[['03-01','03-31'],['10-01','10-20']],hv:[['04-20','05-31']],how:'Bare-root plants (March) or plugs (October)',depth:'Crown at soil level',space:'12–18 in',days:'Spring after planting',sun:'8 hrs',grow:['June-bearing varieties such as Chandler and Galletta are recommended for NC home gardens.','On spring-planted beds, pinch off first-year flowers so plants root in.','Soil pH 6.0 to 6.5; mulch with straw.'],watch:'Birds and slugs. Netting at ripening time.',pick:'Pick fully red berries every other day in May.'},
+{n:'Blueberries',g:'fruit',e:1,in:[],pl:[['02-01','03-31']],hv:[['06-15','07-31']],how:'Potted or bare-root bushes',depth:'Same as pot',space:'5–6 ft',days:'Fruit in year 2–3',sun:'8 hrs',grow:['Rabbiteye types handle Piedmont heat and drought best.','Plant two or more varieties for bigger crops.','Need acidic soil (about pH 5); mix in pine bark and add sulfur months ahead if your test is high.'],watch:'Rarely needs spraying. Birds are the main competition.',pick:'Berries are ripe a few days after turning fully blue.'},
+{n:'Blackberries',g:'fruit',in:[],pl:[['02-15','03-31']],hv:[['06-10','07-31']],how:'Bare-root or potted plants',depth:'Same as pot',space:'3–4 ft, rows 8–10 ft',days:'Fruit in year 2',sun:'8 hrs',grow:['Thornless upright types (Natchez, Ouachita) are easiest.','Canes fruit in their second year; cut them out after harvest.','Tip new canes at about 4 ft in summer to make them branch.'],watch:'Orange rust and cane borers. Remove affected canes.',pick:'Pick when berries turn dull black and pull off easily.'},
+{n:'Figs',g:'fruit',in:[],pl:[['04-10','05-15']],hv:[['08-01','09-30']],how:'Potted tree',depth:'Same as pot',space:'10–15 ft',days:'Fruit in year 2–3',sun:'8 hrs',grow:['Celeste and Brown Turkey are cold-hardy choices.','A spot against a south-facing wall gives winter protection.','Mulch the base well in late fall.'],watch:'A hard winter can freeze it back; it usually regrows from the roots.',pick:'Ripe when soft and drooping on the stem.'},
+{n:'Muscadine grapes',g:'fruit',in:[],pl:[['03-01','04-15']],hv:[['08-15','09-30']],how:'Bare-root or potted vines',depth:'Same as pot',space:'20 ft on a trellis',days:'Fruit in year 3',sun:'8 hrs',grow:['Native to NC and far easier than bunch grapes here.','Choose a self-fertile variety such as Carlos or Nesbitt, or pair a female variety with one.','Needs a sturdy single-wire trellis about 5 ft high.'],watch:'Few serious problems. Prune hard every winter.',pick:'Gather ripe grapes that drop when the vine is shaken.'}
+];
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CH=['Order seeds and plan beds. Late in the month, start broccoli, cabbage, kale and lettuce indoors under lights.','Sow peas around mid-month. Plant blueberries and blackberries. Start tomatoes and peppers indoors late in the month.','Plant potatoes by mid-month and strawberries any time. Harden off transplants a week before they go out.','Frost is still possible through mid-April. Tomatoes, peppers and basil go out after about April 20.','Mulch everything. Stake tomatoes. Plant sweet potato slips, okra and melons once soil is warm.','Water deeply once or twice a week. Dig garlic and potatoes. Sow another round of beans and cucumbers.','Start fall broccoli, cabbage and collards indoors. Sow fall carrots late in the month.','Set out fall transplants. Sow beets, lettuce and radishes, with shade cloth if it is still hot.','Sow spinach and cilantro as soil cools. Prepare a blueberry bed with pine bark now for planting in late winter.','Plant garlic and strawberry plugs. Dig sweet potatoes before frost. Take a soil test.','Cover greens on hard-freeze nights. Mulch or sow a cover crop on empty beds.','Harvest kale, collards and carrots. Send off a soil test and plan next year\'s beds.'];
+const Y=2027;
+const doy=s=>{const[m,d]=s.split('-').map(Number);return (new Date(Y,m-1,d)-new Date(Y,0,1))/864e5};
+const segs=([a,b])=>{const s=doy(a),e=doy(b)+1;return e>s?[[s,e]]:[[s,365],[0,e]]};
+const pct=v=>(v/365*100).toFixed(2)+'%';
+const fmt=s=>{const[m,d]=s.split('-').map(Number);return MO[m-1]+' '+d};
+const rng=r=>r.map(([a,b])=>fmt(a)+' – '+fmt(b)).join('; ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Basics: g = group, w = what it is, s = steps, n = when / Durham note, r = related keys
+const T={
+soil:{t:'Soil test',g:'Soil and beds',w:'A lab report on your soil\'s pH and nutrients, with exact lime and fertilizer amounts for what you plan to grow. In North Carolina the state lab (NCDA&CS) runs it for you.',s:['Pick up a free sample box and form at the Durham County Extension office, or order them from NCDA&CS.','Use a clean trowel. Take 8 to 10 small scoops, each about 6 in deep, from around the bed you plan to plant.','Mix the scoops in a clean plastic bucket and fill the box to the line with the mix.','Fill in the form, choosing "vegetable garden" (or blueberries, strawberries etc.) as the crop. Test fruit beds separately.','Drop it at the Extension office or mail it to the lab in Raleigh. Results post online in about two weeks, longer in late winter.','Follow the lime and fertilizer amounts in the report, per 1,000 sq ft. Lime takes a few months to act, so apply it early.'],n:'From December 1, 2026 through March 31, 2027 the test costs $5 per sample; from April 1 it is free. Retest every 2 to 3 years.',r:['ph','fertilize','compost']},
+ph:{t:'Soil pH and lime',g:'Soil and beds',w:'pH measures how acidic soil is. At the wrong pH, plants cannot take up nutrients that are already in the soil. Most vegetables want 6.0 to 6.5; blueberries want about 5.0.',s:['Get a soil test first; never guess at lime.','To raise pH (common for vegetables in the Piedmont), spread the amount of lime the report gives and work it into the top 6 in.','To lower pH (for blueberries), mix in pine bark and the amount of garden sulfur the report gives, 3 to 4 months before planting.','Retest after a year to see where pH landed.'],n:'Pelletized dolomitic lime from any garden center is easiest to spread by hand.',r:['soil']},
+compost:{t:'Compost and improving clay',g:'Soil and beds',w:'Compost is decomposed plant material. Mixed into clay, it loosens the soil, helps it drain and feeds soil life.',s:['Buy bagged or bulk compost, or make your own from leaves and kitchen scraps.','Spread 2 to 3 in over the bed and mix it into the top 6 to 8 in before planting.','Add another inch on top each spring and fall.','Do not work clay when it is wet; it dries into hard clods. If a squeezed handful stays in a sticky ball, wait.'],n:'Durham sells compost and mulch at its yard waste facility; Extension can also point you to local sources.',r:['raised','mulch']},
+raised:{t:'Raised beds',g:'Soil and beds',w:'A bed of loose soil built up above the ground, usually framed with boards. It drains well, warms early and avoids fighting heavy clay.',s:['Choose the sunniest spot you have, near a hose.','Build frames 3 to 4 ft wide (so you can reach the middle) and 8 to 12 in tall. Untreated cedar or pine both work.','Loosen the ground underneath with a fork first.','Fill with a blend of roughly 60% topsoil and 40% compost. Bulk "garden mix" from a landscape supplier is cheaper than bags.','Leave 2 to 3 ft paths between beds.'],n:'A single 4 x 8 ft bed is plenty for a first season.',r:['compost','soil']},
+fertilize:{t:'Fertilizing and side-dressing',g:'Soil and beds',w:'Fertilizer adds nutrients your soil test says are missing. Side-dressing means adding a little extra nitrogen fertilizer partway through the season to hungry crops.',s:['At planting, mix in the fertilizer your soil test recommends. A balanced product like 10-10-10 is the usual choice if you have not tested yet (about 1 to 2 lb per 100 sq ft).','To side-dress, sprinkle a small band of fertilizer a few inches from the plants, scratch it in and water.','Side-dress heavy feeders: corn when knee-high, collards and broccoli 3 to 4 weeks after transplanting, tomatoes when the first fruit sets.','More is not better. Too much nitrogen gives big leaves and little fruit.'],n:'Organic options such as feather meal or fish emulsion work too; follow the label.',r:['soil']},
+indoors:{t:'Starting seeds indoors',g:'Seeds and planting',w:'Growing seedlings inside under lights so they are ready to plant outside the moment the weather allows. It saves money and gets you varieties stores do not carry.',s:['Count back from the outdoor planting date: tomatoes and peppers need 6 to 8 weeks, broccoli and cabbage 5 to 7.','Fill clean cell trays with seed-starting mix (not garden soil) and dampen it.','Sow 2 seeds per cell, about twice as deep as the seed is wide. Label each tray.','Keep at 70 to 80°F until they sprout. A seedling heat mat helps tomatoes and peppers.','Once up, put them under shop LED lights hung 2 to 3 in above the leaves, on a timer for 14 to 16 hours a day. A windowsill alone makes them tall and weak.','Water from below by setting the tray in water for a few minutes. Snip the weaker seedling in each cell.','After the first true leaves appear, feed weekly with half-strength liquid fertilizer. A small fan nearby makes stems sturdier.','Move larger plants into bigger pots if they outgrow their cells, then harden them off.'],n:'First year, it is fine to buy tomato and pepper transplants and start only one easy crop yourself.',r:['harden','transplant']},
+harden:{t:'Hardening off',g:'Seeds and planting',w:'Toughening indoor seedlings to sun, wind and temperature swings before they go in the ground. Skipping it can scorch or stunt them.',s:['Start 7 to 10 days before planting day.','Day 1 to 2: set trays outside for 1 to 2 hours in shade, out of wind.','Each day, add an hour or two and a little more sun.','By the end of the week, leave them out all day in full sun and overnight if nights are mild.','Water a bit less than usual, but do not let them wilt hard.','Bring warm-season seedlings in if nights drop below 50°F.'],n:'Store-bought transplants that were kept in a greenhouse benefit from a few days of this too.',r:['indoors','transplant']},
+transplant:{t:'Transplanting',g:'Seeds and planting',w:'Moving a young plant from a pot into the garden. Many crops (tomatoes, peppers, broccoli) are planted this way instead of from seed.',s:['Plant on a cloudy day or in the late afternoon so plants recover overnight.','Water the pots an hour before.','Dig a hole a bit bigger than the root ball. Set most plants at the depth they grew in the pot; tomatoes go deeper.','Ease the plant out by squeezing the pot, not pulling the stem. Loosen roots that circle the bottom.','Firm soil around it and water slowly until the soil is soaked.','Water every day or two for the first week, then mulch.'],n:'A little wilting the first afternoon is normal.',r:['harden','mulch']},
+direct:{t:'Direct seeding',g:'Seeds and planting',w:'Sowing seeds straight into the garden where they will grow. Root crops, beans, peas, squash and melons do best this way.',s:['Rake the bed smooth and remove clods and stones.','Make a shallow furrow with a stick at the depth on the seed packet (a rule of thumb: 2 to 3 times the seed\'s width).','Drop seeds at the packet spacing. Sow a little thicker than needed; you will thin later.','Cover, press the soil gently and water with a soft spray.','Keep the top inch moist every day until seedlings are up.'],n:'Soil temperature matters: beans and squash rot in cold soil (wait for 60°F), okra wants 65°F, and spinach and lettuce sprout poorly above 75°F.',r:['thin','succession']},
+thin:{t:'Thinning',g:'Seeds and planting',w:'Removing extra seedlings so the ones left have room. Crowded carrots, beets and radishes never size up.',s:['Thin once seedlings have their first true leaves.','Snip extras at soil level with scissors instead of pulling, which disturbs neighbors.','Leave the spacing listed for the crop, keeping the strongest plants.','Thin in two passes for carrots and beets, and eat the second round.'],n:'It feels wasteful. Do it anyway.',r:['direct']},
+succession:{t:'Succession planting',g:'Seeds and planting',w:'Sowing small amounts of a crop every couple of weeks instead of all at once, so you harvest a little at a time over a long season.',s:['Pick fast crops: radishes, lettuce, bush beans, cucumbers, cilantro.','Sow a short row every 1 to 3 weeks while the crop\'s window is open.','When one row finishes, pull it and replant the space with something in season.'],n:'Put a repeating reminder on your phone so sowings do not slip.',r:['direct']},
+bareroot:{t:'Bare-root plants',g:'Seeds and planting',w:'Dormant plants (strawberries, blueberries, blackberries, grapes) sold with no soil around the roots. They are cheap and establish well if planted quickly.',s:['Plant within a day or two of arrival; keep roots damp and cool until then.','Soak roots in a bucket of water for an hour before planting.','Dig a hole wide enough to spread roots out flat.','Set the plant at the depth listed for it (strawberry crowns sit right at soil level).','Firm soil and water well.'],n:'Late winter, February to March, is bare-root season in Durham.',r:['soil']},
+slips:{t:'Sweet potato slips',g:'Seeds and planting',w:'Sweet potatoes are grown from slips: leafy sprouts cut from a sweet potato, not from seeds.',s:['Buy rooted slips from a garden center or farm supplier in May.','Plant once soil is warm, burying the stem so only the top leaves show.','Space 12 in apart and water daily for the first week.','After that they need little care; vines will cover the bed.'],n:'You can grow your own by setting a sweet potato half in water in March, but buying them is simpler the first year.',r:['cure']},
+dth:{t:'Days to harvest',g:'Seeds and planting',w:'The rough time from planting to the first harvest. For transplanted crops it counts from transplant day, not from seed.',s:['Add the days to your planting date to estimate harvest.','Add a week or two for cool spring weather, and for fall plantings, since days are getting shorter.','Choose faster varieties when a window is short, like fall broccoli.'],n:'Seed packets list their own number for each variety; use it over the general range.',r:['indoors']},
+water:{t:'Watering',g:'Care',w:'Most crops need about an inch of water a week from rain and you combined. Deep, occasional watering grows deeper roots than daily sprinkles.',s:['Set an empty tuna can in the bed; when it fills, that is an inch.','Water the soil at the base of plants in the morning, not the leaves.','Soak the bed once or twice a week rather than lightly every day.','Push a finger 2 in into the soil. If it is dry there, water.','A soaker hose on a cheap timer makes this nearly automatic.'],n:'In July and August heat, plants in raised beds may need water every 2 to 3 days.',r:['mulch']},
+mulch:{t:'Mulch',g:'Care',w:'A layer of loose material on the soil surface that holds moisture, blocks weeds and keeps soil from splashing onto leaves.',s:['Wait until soil warms (May) before mulching warm-season crops.','Spread 2 to 3 in of straw (not hay, which has seeds), shredded leaves or pine needles.','Keep it an inch away from stems.','Top it up through summer; work what remains into the soil in fall.'],n:'Shredded fall leaves are free and excellent.',r:['water','compost']},
+rowcover:{t:'Row cover',g:'Care',w:'A thin white fabric laid over plants. It lets in light and water but keeps insects off and adds a few degrees of frost protection.',s:['Bend wire or PVC hoops over the bed, or lay the fabric loosely on the plants.','Weigh down or bury all the edges so insects cannot crawl in.','Use it at planting on cabbage-family crops, squash and eggplant.','On squash and melons, remove it when flowers open so bees can pollinate.','For frost, cover in the evening and uncover the next morning.'],n:'Sold as "floating row cover" or "frost cloth" at garden centers.',r:['frost','bt']},
+trellis:{t:'Trellising and staking',g:'Care',w:'Giving climbing or heavy plants something to grow on. It saves space, keeps fruit clean and cuts disease.',s:['Put supports in at planting, before roots spread.','Tomatoes: a sturdy cage or a 6 ft stake; tie stems loosely with soft twine as they grow.','Peas and cucumbers: cattle panel, netting or fencing 5 to 6 ft tall.','Guide new growth onto the support every few days.'],n:'A 16 ft cattle panel bent into an arch between two beds holds cucumbers, beans and small melons.',r:['transplant']},
+hill:{t:'Hilling potatoes',g:'Care',w:'Piling soil or straw around potato stems as they grow. New potatoes form along the buried stem, and covering them keeps them from turning green.',s:['Plant seed potato pieces cut side down, 4 to 5 in deep.','When stems reach 8 in, pull soil or straw up around them, leaving the top few inches of leaves showing.','Repeat 2 or 3 weeks later.','Keep any exposed potatoes covered; green skin is bitter and mildly toxic.'],n:'Use certified seed potatoes; grocery potatoes may be treated to stop sprouting.',r:[]},
+bt:{t:'Bt for caterpillars',g:'Care',w:'Bt (Bacillus thuringiensis) is a natural bacterium sold as a spray. It kills leaf-eating caterpillars and is harmless to people, pets, bees and other insects.',s:['Check undersides of cabbage-family leaves weekly for small green caterpillars and holes.','Mix and spray per the label, covering both sides of leaves.','It works best on small caterpillars; reapply after rain or every 7 to 10 days while they are active.','Hand-pick large ones into soapy water.'],n:'Look for "Bt kurstaki" on the label.',r:['rowcover']},
+frost:{t:'Frost dates and protection',g:'Care',w:'An average freeze date means about half of years have a freeze after it. In Durham the average last spring freeze is around April 5 and the first fall freeze around November 4.',s:['Plant tender crops about two weeks after the average last freeze to play it safe.','Watch the forecast in March, April, October and November. Below about 32°F, tender crops are at risk.','Cover plants in the evening with row cover, old sheets or buckets; uncover in the morning.','Water the day before a freeze; moist soil holds more heat.'],n:'Kale, collards, spinach and garlic shrug off typical Durham winters.',r:['rowcover']},
+bolt:{t:'Bolting',g:'Seasons and harvest',w:'When a plant switches from making leaves to making a flower stalk, usually triggered by heat or long days. Leaves turn bitter and tough.',s:['Plant cool-season greens early in spring or in fall.','Pick bolt-resistant varieties for spring sowings.','Give lettuce afternoon shade in May.','Once a plant bolts, pull it and replant, or let herbs like cilantro and dill flower for pollinators and seed.'],n:'Lettuce, spinach, cilantro and broccoli are the usual culprits in late May.',r:['succession']},
+cure:{t:'Curing',g:'Seasons and harvest',w:'Drying certain crops after harvest so skins toughen and they keep for months.',s:['Sweet potatoes: 7 to 10 days somewhere warm (80 to 85°F) and humid, then store at 55 to 60°F. Do not refrigerate.','Garlic and onions: hang or lay out in a dry, shady, airy spot for 2 to 3 weeks, then trim.','Winter squash: 1 to 2 weeks in a warm, sunny spot, then store cool and dry.','Handle gently; bruises rot in storage.'],n:'Sweet potatoes taste starchy right after digging and get sweeter during curing.',r:['slips']},
+covercrop:{t:'Cover crops',g:'Seasons and harvest',w:'A crop grown just to protect and feed empty soil over winter. Its roots break up clay and its leaves become compost.',s:['In October, scatter crimson clover or cereal rye seed over empty beds and rake it in.','Let it grow through winter.','About 3 weeks before spring planting, cut it down and turn it in, or leave it as mulch.'],n:'A thick layer of shredded leaves over winter does a similar job with less effort.',r:['compost','mulch']}
+};
+const L=[['soil tests?','soil'],['pH','ph'],['lime','ph'],['sulfur','ph'],['compost','compost'],['raised beds?','raised'],['side-dress','fertilize'],['nitrogen fertilizer','fertilize'],['start(?:ing)? (?:seeds )?indoors','indoors'],['harden(?:ing)? (?:them )?off','harden'],['transplants?','transplant'],['direct seed','direct'],['thin(?:nings?)?','thin'],['succession sowing','succession'],['sow a short row every 2 weeks','succession'],['sow a new row every 3 weeks','succession'],['bare-root','bareroot'],['slips?','slips'],['row (?:cover|cloth)','rowcover'],['mulch','mulch'],['trellis','trellis'],['stake','trellis'],['hilling','hill'],['seed potato(?:es)?','hill'],['Bt','bt'],['bolts?','bolt'],['bolting','bolt'],['cure','cure'],['cover crop','covercrop'],['frost','frost'],['Days to harvest','dth'],['inch a week','water']];
+const LR=new RegExp('\\b('+L.map(x=>'(?:'+x[0]+')').join('|')+')\\b','gi');
+const LX=L.map(([p,k])=>[new RegExp('^(?:'+p+')$','i'),k]);
+function link(txt){const used=new Set();return esc(txt).replace(LR,m=>{if((/^ph$/i.test(m)&&m!=='pH')||(/^bt$/i.test(m)&&m!=='Bt'))return m;const k=(LX.find(([r])=>r.test(m))||[])[1];if(!k||used.has(k))return m;used.add(k);return `<button class="term" data-t="${k}">${m}</button>`})}
+const ov=document.getElementById('ov'),db=document.getElementById('db'),dt=document.getElementById('dt');let lastF=null;
+function show(){if(!ov.classList.contains('on')){lastF=document.activeElement;ov.classList.add('on')}document.getElementById('dx').focus();db.parentElement.scrollTop=0}
+function menu(){dt.textContent='Gardening basics';const gs=[...new Set(Object.values(T).map(x=>x.g))];db.innerHTML='<p class="what">Short how-tos for the terms used across this calendar.</p>'+gs.map(g=>`<div class="mg"><h4>${g}</h4>${Object.entries(T).filter(([,x])=>x.g===g).map(([k,x])=>`<button data-t="${k}">${x.t}</button>`).join('')}</div>`).join('');show()}
+function topic(k){const x=T[k];if(!x)return;dt.textContent=x.t;db.innerHTML=`<button class="back" data-menu>‹ All basics</button><p class="what">${esc(x.w)}</p><h4>How to do it</h4><ol>${x.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="wn">${esc(x.n)}</p>${x.r.length?`<h4>Related</h4><div class="rel">${x.r.map(r=>`<button class="term" data-t="${r}">${T[r].t}</button>`).join('')}</div>`:''}`;show()}
+function close(){ov.classList.remove('on');lastF&&lastF.focus&&lastF.focus()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){e.stopPropagation();topic(t.dataset.t);return}if(e.target.closest('[data-menu]')){menu();return}if(e.target===ov||e.target.closest('#dx'))close()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+document.querySelectorAll('.bgrid p').forEach(p=>{p.innerHTML=link(p.textContent)});
+let mine=new Set();try{mine=new Set(JSON.parse(localStorage.getItem('dgc-mine')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('dgc-mine',JSON.stringify([...mine]))}catch(e){}};
+let filt='all',open=null;
+const now=new Date();const tday=(now-new Date(now.getFullYear(),0,1))/864e5;
+const F=[['all','All 36'],['easy','Easy first year'],['cool','Cool-season'],['warm','Warm-season'],['herb','Herbs'],['fruit','Fruit'],['mine','My garden']];
+const chips=document.getElementById('chips'),grid=document.getElementById('grid');
+function drawChips(){chips.innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${l}${k==='mine'?' ('+mine.size+')':''}</button>`).join('')}
+const bars=(list,cls)=>list.flatMap(segs).map(([s,e])=>`<span class="bar ${cls}" style="left:${pct(s)};width:${pct(e-s)}"></span>`).join('');
+function card(c){const on=mine.has(c.n);return `<div class="card" id="card"><div class="in"><div>
+<h3>${esc(c.n)}</h3><p class="sum">${G[c.g]}${c.e?' · easy first-year pick':''}</p>
+<dl class="facts"><div><dt>How to plant</dt><dd>${link(c.how)}</dd></div><div><dt>Depth</dt><dd>${esc(c.depth)}</dd></div><div><dt>Spacing</dt><dd>${esc(c.space)}</dd></div><div><dt><button class="term" data-t="dth">Days to harvest</button></dt><dd>${esc(c.days)}</dd></div><div><dt>Sun</dt><dd>${esc(c.sun)}</dd></div></dl>
+<ul class="when">${c.in.length?`<li><b><button class="term" data-t="indoors">Start indoors</button></b>${rng(c.in)}</li>`:''}<li><b>Plant outside</b>${rng(c.pl)}</li><li><b>Harvest</b>${rng(c.hv)}</li></ul>
+</div><div class="tips"><h4>Growing it</h4><ul>${c.grow.map(t=>`<li>${link(t)}</li>`).join('')}</ul>
+<h4>Watch for</h4><ul><li>${link(c.watch)}</li></ul><h4>When to pick</h4><ul><li>${link(c.pick)}</li></ul>
+<button class="mine" data-m="${esc(c.n)}" aria-pressed="${on}">${on?'In my garden ✓':'Add to my garden'}</button></div></div></div>`}
+function draw(){
+  const list=C.filter(c=>filt==='all'||(filt==='easy'?c.e:filt==='mine'?mine.has(c.n):c.g===filt));
+  const fl=`<span class="fl" style="left:${pct(doy('04-05'))}"></span><span class="fl" style="left:${pct(doy('11-04'))}"></span>`;
+  const head=`<div class="head"><div class="nm" style="font-size:13px;color:var(--soft);font-weight:500">Crop</div><div class="months">${MO.map(m=>`<span>${innerWidth<520?m[0]:m}</span>`).join('')}</div></div>`;
+  const rows=list.map(c=>{const i=C.indexOf(c);return `<button class="row" data-i="${i}" aria-expanded="${open===i}"><span class="nm"><span>${esc(c.n)}<small>${G[c.g]}</small></span>${mine.has(c.n)?'<span class="star" aria-label="in my garden">★</span>':''}</span><span class="track">${fl}${bars(c.in,'b-in')}${bars(c.pl,'b-pl')}${bars(c.hv,'b-hv')}<span class="today" style="left:${pct(tday)}">${c===list[0]?'<b>Today</b>':''}</span></span></button>${open===i?card(c):''}`}).join('');
+  grid.innerHTML=head+(rows||`<p class="empty">${filt==='mine'?'Nothing here yet. Open any crop and tap "Add to my garden" to build your shortlist.':'No crops match.'}</p>`);
+  drawChips();
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;open=null;draw()});
+grid.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){const n=m.dataset.m;mine.has(n)?mine.delete(n):mine.add(n);save();draw();return}const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i;open=open===i?null:i;draw();if(open!==null){const el=document.querySelector('.row[data-i="'+i+'"]');el&&el.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+let lastW=innerWidth;const onR=()=>{if((innerWidth<520)!==(lastW<520)){lastW=innerWidth;draw()}};addEventListener('resize',onR);
+// month planner
+const mrow=document.getElementById('mrow');let mon=now.getMonth();
+const inMonth=(list,m)=>{const a=doy(String(m+1).padStart(2,'0')+'-01'),b=a+new Date(Y,m+1,0).getDate();return list.flatMap(segs).some(([s,e])=>s<b&&e>a)};
+const pills=arr=>arr.length?arr.map(c=>`<li><button data-go="${C.indexOf(c)}">${esc(c.n)}</button></li>`).join(''):'<li><p>Nothing this month.</p></li>';
+function plan(){
+  mrow.innerHTML=MO.map((m,i)=>`<button data-m2="${i}" aria-pressed="${i===mon}">${m}</button>`).join('');
+  document.getElementById('mt').textContent=(mon===now.getMonth()?'This month: ':'')+ML[mon];
+  document.getElementById('chore').textContent=CH[mon];
+  document.getElementById('c-in').innerHTML=pills(C.filter(c=>inMonth(c.in,mon)));
+  document.getElementById('c-pl').innerHTML=pills(C.filter(c=>inMonth(c.pl,mon)));
+  document.getElementById('c-hv').innerHTML=pills(C.filter(c=>inMonth(c.hv,mon)));
+}
+mrow.addEventListener('click',e=>{const b=e.target.closest('[data-m2]');if(!b)return;mon=+b.dataset.m2;plan()});
+document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;filt='all';open=+b.dataset.go;draw();const el=document.querySelector('.row[data-i="'+open+'"]');el&&el.scrollIntoView({block:'start',behavior:'smooth'})});
+draw();plan();
+}
+</script>
+</body>
+</html>
