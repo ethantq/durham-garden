@@ -270,6 +270,7 @@ const C=[
 {n:'Figs',g:'fruit',in:[],pl:[['04-10','05-15']],hv:[['08-01','09-30']],how:'Potted tree',depth:'Same as pot',space:'10–15 ft',days:'Fruit in year 2–3',sun:'8 hrs',grow:['Celeste and Brown Turkey are cold-hardy choices.','A spot against a south-facing wall gives winter protection.','Mulch the base well in late fall.'],watch:'A hard winter can freeze it back; it usually regrows from the roots.',pick:'Ripe when soft and drooping on the stem.'},
 {n:'Muscadine grapes',g:'fruit',in:[],pl:[['03-01','04-15']],hv:[['08-15','09-30']],how:'Bare-root or potted vines',depth:'Same as pot',space:'20 ft on a trellis',days:'Fruit in year 3',sun:'8 hrs',grow:['Native to NC and far easier than bunch grapes here.','Choose a self-fertile variety such as Carlos or Nesbitt, or pair a female variety with one.','Needs a sturdy single-wire trellis about 5 ft high.'],watch:'Few serious problems. Prune hard every winter.',pick:'Gather ripe grapes that drop when the vine is shaken.'}
 ];
+window.__garden={C,get mine(){return [...mine]}};
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CH=['Order seeds and plan beds. Late in the month, start broccoli, cabbage, kale and lettuce indoors under lights.','Sow peas around mid-month. Plant blueberries and blackberries. Start tomatoes and peppers indoors late in the month.','Plant potatoes by mid-month and strawberries any time. Harden off transplants a week before they go out.','Frost is still possible through mid-April. Tomatoes, peppers and basil go out after about April 20.','Mulch everything. Stake tomatoes. Plant sweet potato slips, okra and melons once soil is warm.','Water deeply once or twice a week. Dig garlic and potatoes. Sow another round of beans and cucumbers.','Start fall broccoli, cabbage and collards indoors. Sow fall carrots late in the month.','Set out fall transplants. Sow beets, lettuce and radishes, with shade cloth if it is still hot.','Sow spinach and cilantro as soil cools. Prepare a blueberry bed with pine bark now for planting in late winter.','Plant garlic and strawberry plugs. Dig sweet potatoes before frost. Take a soil test.','Cover greens on hard-freeze nights. Mulch or sow a cover crop on empty beds.','Harvest kale, collards and carrots. Send off a soil test and plan next year\'s beds.'];
@@ -333,7 +334,7 @@ function card(c){const on=mine.has(c.n);return `<div class="card" id="card"><div
 <ul class="when">${c.in.length?`<li><b><button class="term" data-t="indoors">Start indoors</button></b>${rng(c.in)}</li>`:''}<li><b>Plant outside</b>${rng(c.pl)}</li><li><b>Harvest</b>${rng(c.hv)}</li></ul>
 </div><div class="tips"><h4>Growing it</h4><ul>${c.grow.map(t=>`<li>${link(t)}</li>`).join('')}</ul>
 <h4>Watch for</h4><ul><li>${link(c.watch)}</li></ul><h4>When to pick</h4><ul><li>${link(c.pick)}</li></ul>
-<button class="mine" data-m="${esc(c.n)}" aria-pressed="${on}">${on?'In my garden ✓':'Add to my garden'}</button></div></div></div>`}
+<button class="mine" data-m="${esc(c.n)}" aria-pressed="${on}">${on?'In my garden ✓':'Add to my garden'}</button> <button class="mine askc" data-ask="${esc(c.n)}">Ask about ${esc(c.n)}</button></div></div></div>`}
 function draw(){
   const list=C.filter(c=>filt==='all'||(filt==='easy'?c.e:filt==='mine'?mine.has(c.n):c.g===filt));
   const fl=`<span class="fl" style="left:${pct(doy('04-05'))}"></span><span class="fl" style="left:${pct(doy('11-04'))}"></span>`;
@@ -360,6 +361,101 @@ function plan(){
 mrow.addEventListener('click',e=>{const b=e.target.closest('[data-m2]');if(!b)return;mon=+b.dataset.m2;plan()});
 document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;filt='all';open=+b.dataset.go;draw();const el=document.querySelector('.row[data-i="'+open+'"]');el&&el.scrollIntoView({block:'start',behavior:'smooth'})});
 draw();plan();
+}
+</script>
+<style>
+.askc{display:none;margin-left:6px}
+.has-ai .askc{display:inline-block}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:8;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--leaf);color:var(--bg);font-weight:600;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+.has-ai .fab{display:block}
+.chat{position:fixed;right:16px;bottom:16px;z-index:11;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 32px));background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden;border-top:8px solid var(--leaf)}
+.chat.on{display:flex}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:22px}
+.ch small{display:block;font-size:13px;color:var(--soft);font-family:"Work Sans",sans-serif;letter-spacing:0}
+.ch .x{width:40px;height:40px}
+.msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--leaf);color:var(--bg);border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.m.a p{margin:0 0 8px}.m.a p:last-child{margin:0}
+.m.a ul{margin:4px 0 8px;padding-left:1.2em}
+.m.err{background:none;color:var(--red);font-size:14px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;font-size:14px;min-height:40px;text-align:left}
+.cf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.cf textarea{flex:1;resize:none;font:16px/1.4 "Work Sans",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);height:48px;max-height:120px}
+.cf textarea:focus{outline:2px solid var(--leaf);outline-offset:1px}
+.cf button{flex:none;min-width:64px;min-height:48px;border-radius:12px;border:0;background:var(--leaf);color:var(--bg);font-weight:600}
+.cf button.stop{background:var(--soil)}
+@media(max-width:600px){.chat{right:0;bottom:0;width:100vw;height:88vh;border-radius:16px 16px 0 0}}
+</style>
+<button class="fab" id="fab" aria-controls="chat">Ask a gardening question</button>
+<section class="chat" id="chat" role="dialog" aria-label="Garden helper">
+  <div class="ch"><h2>Garden helper<small>Answers for Durham, using this calendar</small></h2><button class="x" id="cx" aria-label="Close garden helper">×</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form class="cf" id="cf"><label for="cq" style="position:absolute;left:-9999px">Your question</label><textarea id="cq" rows="1" placeholder="Ask about planting, pests, soil…"></textarea><button id="cs" type="submit">Send</button></form>
+</section>
+<script>
+{
+const fab=document.getElementById('fab'),box=document.getElementById('chat'),msgs=document.getElementById('msgs'),cf=document.getElementById('cf'),cq=document.getElementById('cq'),cs=document.getElementById('cs');
+let sample=null,hist=[],busy=null,lastFocus=null;
+const SUG=['What should a beginner plant first this spring?','How big should my first raised bed be, and what goes in it?','When do I start tomato seeds indoors?','My squash plant suddenly wilted. What happened?'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(t){
+  const lines=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let out='',ul=false,para=[];
+  const flush=()=>{if(para.length){out+='<p>'+para.join('<br>')+'</p>';para=[]}};
+  for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if(m){flush();if(!ul){out+='<ul>';ul=true}out+='<li>'+m[1]+'</li>'}
+    else{if(ul){out+='</ul>';ul=false}if(l.trim()==='')flush();else para.push(l.replace(/^#+\s*/,''))}}
+  flush();if(ul)out+='</ul>';return out;
+}
+function add(cls,html){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function intro(){msgs.innerHTML='';add('a','<p>Ask me anything about growing food in your Durham yard. I use the planting windows and how-tos on this page.</p>');const s=document.createElement('div');s.className='sugg';s.innerHTML=SUG.map(q=>`<button type="button">${esc(q)}</button>`).join('');msgs.appendChild(s)}
+function context(){
+  const g=window.__garden||{C:[],mine:[]};
+  const crops=g.C.map(c=>[c.n,c.g,'indoors:'+(c.in.map(r=>r.join('–')).join(',')||'none'),'plant:'+c.pl.map(r=>r.join('–')).join(','),'harvest:'+c.hv.map(r=>r.join('–')).join(','),'method:'+c.how,'depth:'+c.depth,'spacing:'+c.space,'days:'+c.days,'sun:'+c.sun,'tips:'+c.grow.join(' '),'watch:'+c.watch,'pick:'+c.pick].join(' | ')).join('\n');
+  const d=new Date(),today=d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  return `You are a friendly, practical vegetable-garden helper for a first-year home gardener in Durham, North Carolina (NC Piedmont, USDA zone 7b/8a, heavy red clay soil). Today is ${today}.
+Key local facts: average last spring freeze about April 5 and first fall freeze about November 4 (Durham station; Chapel Hill April 6 / October 30). Central NC has spring, summer and fall growing seasons; warm-season crops stall in mid-90s heat. NCDA&CS soil tests cost $5 per sample Dec 1 2026 to Mar 31 2027 and are free April through November; kits at Durham County Extension. Local help: Durham County Extension Master Gardener Volunteers.
+The page's planting data (dates are MM-DD; ranges may wrap past Dec 31):
+${crops}
+${g.mine.length?'The gardener has shortlisted: '+g.mine.join(', ')+'.':''}
+How to answer: lead with the direct answer. Keep it short enough to read on a phone, usually under 150 words, with a short list only when steps or options need one. Use the page's dates and spacing when they apply, and say so if your advice differs from them. Use plain words and explain any gardening term you use. For pest or disease questions, give the most likely causes and what to check, and suggest a photo to the Durham County Extension office if unsure. Never invent product rates; for pesticides, tell them to follow the label. If a question is not about gardening, food growing or the yard, say briefly that you only help with the garden. Plain text, no headings, no tables.`;
+}
+async function ask(q){
+  q=q.trim();if(!q||busy||!sample)return;
+  msgs.querySelector('.sugg')?.remove();
+  add('u',esc(q));cq.value='';
+  hist.push({role:'user',content:q});
+  const input=hist.map((m,i)=>i===0?{role:'user',content:context()+'\n\nQuestion: '+m.content}:m);
+  const el=add('a','<p>Thinking…</p>');
+  const ctl=new AbortController();busy=ctl;cs.textContent='Stop';cs.classList.add('stop');
+  try{
+    const r=await sample(input,{signal:ctl.signal,cache:false,modelTier:'default',onText:({text})=>{el.innerHTML=fmt(text);msgs.scrollTop=msgs.scrollHeight}});
+    el.innerHTML=fmt(r.text)+(r.truncated?'<p><i>(Answer was cut off. Ask me to continue.)</i></p>':'');
+    hist.push({role:'assistant',content:r.text});
+  }catch(e){
+    hist.pop();
+    if(e&&e.text){el.innerHTML=fmt(e.text)+'<p><i>(Stopped.)</i></p>'}else el.remove();
+    if(!(e&&e.name==='AbortError')&&!ctl.signal.aborted){
+      const m=e&&e.code==='rate_limited'?'Too many questions in a short time. Wait a minute and try again.':e&&e.code==='not_granted'?'The helper needs your permission to ask Claude. Try again and allow it.':'Something went wrong. Try asking again.';
+      add('err',esc(m));
+    }
+  }finally{busy=null;cs.textContent='Send';cs.classList.remove('stop');msgs.scrollTop=msgs.scrollHeight}
+}
+function open(prefill){if(!box.classList.contains('on')){lastFocus=document.activeElement;box.classList.add('on');fab.style.display='none'}if(prefill)cq.value=prefill;cq.focus()}
+function close(){box.classList.remove('on');fab.style.display='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+fab.addEventListener('click',()=>open());
+document.getElementById('cx').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on')&&!document.getElementById('ov').classList.contains('on'))close()});
+msgs.addEventListener('click',e=>{const b=e.target.closest('.sugg button');if(b)ask(b.textContent)});
+cf.addEventListener('submit',e=>{e.preventDefault();if(busy){busy.abort();return}ask(cq.value)});
+cq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();cf.requestSubmit()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b){open('How do I grow '+b.dataset.ask+' successfully in my Durham yard? ')}});
+intro();
+const use=window.claude&&window.claude.use;
+if(use){use('sample').then(s=>{if(s){sample=s;document.documentElement.classList.add('has-ai')}}).catch(()=>{})}
 }
 </script>
 </body>
